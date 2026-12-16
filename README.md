@@ -10,6 +10,15 @@ This is a public sandbox for running [Claude Code GitHub Actions](https://code.c
 
 Using the Claude API instead of Bedrock? Replace the `configure-aws-credentials` step and `use_bedrock` with `anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}`, or use the action's workload identity federation inputs. See the [official setup guide](https://code.claude.com/docs/en/github-actions).
 
+## Examples
+
+The demo PRs (#1, #2, and #5) were closed on purpose. They contain deliberate bugs so the workflows had something to find. The Dependabot PRs (#3 and #4) were merged.
+
+- [#2](https://github.com/IronCore864/claude-bedrock-test/pull/2) and [#5](https://github.com/IronCore864/claude-bedrock-test/pull/5): the automatic review posts inline comments on real bugs, such as float money math, a silently swallowed exception, and a case-sensitive "case-insensitive" search.
+- [#1](https://github.com/IronCore864/claude-bedrock-test/pull/1): an `@claude` mention, answered on Bedrock.
+- [#7](https://github.com/IronCore864/claude-bedrock-test/issues/7): with the credential scrub on, Claude can still commit and push, and its permission layer refuses to run `env`.
+- [#3](https://github.com/IronCore864/claude-bedrock-test/pull/3) and [#4](https://github.com/IronCore864/claude-bedrock-test/pull/4): Dependabot bumps the SHA-pinned actions, and the review job skips bot PRs.
+
 ## What the workflows can reach
 
 | Credential | Where it lives | What it can do | How it's limited |
