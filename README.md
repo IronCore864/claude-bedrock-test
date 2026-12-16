@@ -37,7 +37,7 @@ These workflows have no other secrets. Deployment jobs, if added, belong in sepa
 - `mask-aws-account-id: true` and `persist-credentials: false` are set.
 
 **Supply chain**
-- Every action is pinned to a full commit SHA, and the plugin marketplace is pinned to a commit. Dependabot proposes updates as PRs.
+- Every action is pinned to a full commit SHA, and Dependabot proposes updates as PRs. The review's plugin marketplace can't be pinned: the action only accepts `.git` URLs without a ref, and a local clone can't use the reserved `claude-plugins-official` name. It comes from the same publisher as the action.
 - The repo only allows GitHub-owned actions plus `aws-actions/configure-aws-credentials`, `anthropics/claude-code-action`, and `oven-sh/setup-bun` (which the Claude action uses), and requires SHA pinning.
 - `CODEOWNERS` covers `.github/`, `CLAUDE.md`, and `.claude/`. A ruleset on `main` requires a PR and passing CI, and blocks force pushes and deletion.
 - On PRs, `claude-code-action` runs only if the workflow file matches the default branch, so a PR can't rewrite the workflow to misuse the credentials.
