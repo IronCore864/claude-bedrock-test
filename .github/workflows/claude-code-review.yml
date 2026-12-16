@@ -31,5 +31,6 @@ jobs:
           use_bedrock: "true"
           plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
           plugins: "code-review@claude-plugins-official"
+          show_full_output: "true"   # TEMP debug
           prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
           claude_args: '--model us.anthropic.claude-opus-5-5 --allowedTools "mcp__github_inline_comment__create_inline_comment"'
