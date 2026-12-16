@@ -34,3 +34,7 @@ class Inventory:
 
     def __len__(self) -> int:
         return len(self._items)
+
+    def search(self, query: str) -> list[Item]:
+        """Return items whose name contains `query`, ignoring case."""
+        return [i for i in self._items.values() if query in i.name]
