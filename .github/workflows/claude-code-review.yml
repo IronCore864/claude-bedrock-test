@@ -6,9 +6,16 @@ on:
 jobs:
   review:
     # Fork PRs get no secrets or OIDC token anyway; skip them instead of failing.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Dependabot PRs get no repository secrets either, and the action rejects bots by default.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Strip credentials (AWS, Anthropic, GitHub tokens) from the environment of the
+      # Bash commands, hooks, and MCP servers Claude starts. One layer, not a sandbox.
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
     concurrency:
       group: claude-review-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -22,6 +29,10 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+      # With the env scrub on, Claude Code runs Bash in its Linux sandbox, which needs
+      # bubblewrap and socat. Without them, every Bash command fails.
+      - name: Install sandbox dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap socat
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
@@ -33,8 +44,10 @@ jobs:
           # The review skill spawns subagents; in headless CI they must run in the
           # foreground, or the session ends before they report and nothing is posted.
           settings: '{"env": {"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}}'
-          # Marketplace pinned to a commit; the code-review plugin lives in the same repo.
-          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git#2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5"
+          # Not pinnable today: the action only accepts marketplace URLs ending in .git (no #ref),
+          # and a local clone can't use the reserved claude-plugins-official name. It comes from
+          # the same publisher as the action itself; the action and Claude Code are SHA-pinned.
+          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
           plugins: "code-review@claude-plugins-official"
           include_comments_by_actor: "IronCore864,claude[bot]"
           prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
