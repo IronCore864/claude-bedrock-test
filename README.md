@@ -35,6 +35,7 @@ These workflows have no other secrets. Deployment jobs, if added, belong in sepa
 **Logs**
 - `show_full_output` is off, and `ACTIONS_STEP_DEBUG` is not set. Either one would print full tool output, which can include environment variables, into public logs.
 - `mask-aws-account-id: true` and `persist-credentials: false` are set.
+- `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"` strips AWS, Anthropic, and GitHub credentials from the environment of the commands Claude runs. A prompt-injected `env` can't print them.
 
 **Supply chain**
 - Every action is pinned to a full commit SHA, and Dependabot proposes updates as PRs. The review's plugin marketplace can't be pinned: the action only accepts `.git` URLs without a ref, and a local clone can't use the reserved `claude-plugins-official` name. It comes from the same publisher as the action.
