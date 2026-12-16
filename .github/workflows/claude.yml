@@ -39,6 +39,10 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+      # With the env scrub on, Claude Code runs Bash in its Linux sandbox, which needs
+      # bubblewrap and socat. Without them, every Bash command fails.
+      - name: Install sandbox dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap socat
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
