@@ -1,9 +1,12 @@
+# Claude answers @claude mentions in issues and pull requests.
+# Inference goes to Amazon Bedrock through GitHub OIDC, so no long-lived model or cloud key is stored.
+# This job holds no other secrets. Keep deployment jobs in separate workflows.
 name: Claude
 permissions:
   contents: write
   pull-requests: write
   issues: write
-  id-token: write   # GitHub OIDC token -> AWS role, and Claude GitHub App auth
+  id-token: write   # GitHub OIDC token: exchanged for AWS credentials and for the Claude GitHub App token
   actions: read     # lets Claude read CI results on PRs
 on:
   issue_comment:
@@ -28,16 +31,19 @@ jobs:
     concurrency:
       group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 1
           persist-credentials: false
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: us-east-1
           mask-aws-account-id: true
-      - uses: anthropics/claude-code-action@v1
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           use_bedrock: "true"
+          # A trusted trigger doesn't make the thread trustworthy: only pass comments
+          # written by the maintainer (and Claude's own replies) into the prompt.
+          include_comments_by_actor: "IronCore864,claude[bot]"
           claude_args: '--model us.anthropic.claude-opus-5-5 --max-turns 20'

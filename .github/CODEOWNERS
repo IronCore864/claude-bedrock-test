@@ -1,0 +1,4 @@
+# Changes to workflows and to the files that steer Claude need the owner's review.
+/.github/      @IronCore864
+/CLAUDE.md     @IronCore864
+/.claude/      @IronCore864
