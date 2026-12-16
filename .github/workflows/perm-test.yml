@@ -1,0 +1,31 @@
+# TEMP experiment: does the workflow permissions block narrow the default Claude GitHub App token?
+name: Permission test (temporary)
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      - uses: anthropics/claude-code-action@v1
+        with:
+          use_bedrock: "true"
+          prompt: |
+            Create a branch named perm-test, add a file perm-test.txt containing "permission test",
+            commit it, and push the branch to origin. Report the exact output of the push command.
+          claude_args: '--model us.anthropic.claude-sonnet-5-5 --max-turns 10 --allowedTools "Bash(git checkout:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Write"'
+      - name: Check whether the branch was pushed
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/branches/perm-test --jq '"PUSHED: " + .name' || echo "NOT PUSHED"
