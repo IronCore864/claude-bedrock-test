@@ -28,6 +28,10 @@ jobs:
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Strip credentials (AWS, Anthropic, GitHub tokens) from the environment of the
+      # Bash commands, hooks, and MCP servers Claude starts. One layer, not a sandbox.
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
     concurrency:
       group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
     steps:

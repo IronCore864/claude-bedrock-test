@@ -12,6 +12,10 @@ jobs:
       github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Strip credentials (AWS, Anthropic, GitHub tokens) from the environment of the
+      # Bash commands, hooks, and MCP servers Claude starts. One layer, not a sandbox.
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
     concurrency:
       group: claude-review-${{ github.event.pull_request.number }}
       cancel-in-progress: true
