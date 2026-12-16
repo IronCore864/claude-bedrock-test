@@ -28,4 +28,5 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api repos/${{ github.repository }}/branches/perm-test --jq '"PUSHED: " + .name' || echo "NOT PUSHED"
+        run: |
+          gh api repos/${{ github.repository }}/branches/perm-test --jq '"PUSHED=" + .name' || echo "NOT-PUSHED"
