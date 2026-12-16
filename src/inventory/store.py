@@ -34,3 +34,16 @@ class Inventory:
 
     def __len__(self) -> int:
         return len(self._items)
+
+    def apply_discount(self, sku: str, percent: float) -> None:
+        """Reduce an item's price by `percent` (0-100)."""
+        item = self.get(sku)
+        item.price_cents = item.price_cents * (1 - percent / 100)
+
+    def low_stock(self, threshold: int = 5) -> list[str]:
+        """Return SKUs whose quantity is at or below `threshold`."""
+        return [sku for sku, i in self._items.items() if i.quantity < threshold]
+
+    def discontinue(self, sku: str) -> None:
+        """Remove an item from the inventory."""
+        self._items.pop(sku, None)
