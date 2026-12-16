@@ -30,24 +30,16 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: us-east-1
           mask-aws-account-id: true
-      # The action only accepts marketplace URLs ending in .git (no #ref), so clone the
-      # marketplace at a pinned commit outside the workspace and pass it as a local path.
-      # The code-review plugin lives in the same repo, so this pins the plugin too.
-      - name: Fetch pinned plugin marketplace
-        env:
-          MARKETPLACE_SHA: 2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5
-        run: |
-          git init -q "$RUNNER_TEMP/claude-plugins-official"
-          cd "$RUNNER_TEMP/claude-plugins-official"
-          git fetch -q --depth 1 https://github.com/anthropics/claude-plugins-official.git "$MARKETPLACE_SHA"
-          git checkout -q --detach FETCH_HEAD
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           use_bedrock: "true"
           # The review skill spawns subagents; in headless CI they must run in the
           # foreground, or the session ends before they report and nothing is posted.
           settings: '{"env": {"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}}'
-          plugin_marketplaces: ${{ runner.temp }}/claude-plugins-official
+          # Not pinnable today: the action only accepts marketplace URLs ending in .git (no #ref),
+          # and a local clone can't use the reserved claude-plugins-official name. It comes from
+          # the same publisher as the action itself; the action and Claude Code are SHA-pinned.
+          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
           plugins: "code-review@claude-plugins-official"
           include_comments_by_actor: "IronCore864,claude[bot]"
           prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
