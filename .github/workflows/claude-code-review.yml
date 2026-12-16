@@ -29,6 +29,9 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           use_bedrock: "true"
+          # The review skill spawns subagents; in headless CI they must run in the
+          # foreground, or the session ends before they report and nothing is posted.
+          settings: '{"env": {"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}}'
           plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
           plugins: "code-review@claude-plugins-official"
           show_full_output: "true"   # TEMP debug, remove after
