@@ -12,7 +12,7 @@ Using the Claude API instead of Bedrock? Replace the `configure-aws-credentials`
 
 ## Examples
 
-The demo PRs were closed on purpose. They contain deliberate bugs so the workflows had something to find.
+The demo PRs (#1, #2, and #5) were closed on purpose. They contain deliberate bugs so the workflows had something to find. The Dependabot PRs (#3 and #4) were merged.
 
 - [#2](https://github.com/IronCore864/claude-bedrock-test/pull/2) and [#5](https://github.com/IronCore864/claude-bedrock-test/pull/5): the automatic review posts inline comments on real bugs, such as float money math, a silently swallowed exception, and a case-sensitive "case-insensitive" search.
 - [#1](https://github.com/IronCore864/claude-bedrock-test/pull/1): an `@claude` mention, answered on Bedrock.
